@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>حاسبة وزن وجرعات الأطفال | Pediatric Dosing</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1 data-i18n="site_title">موقع حساب وزن وجرعات الأطفال</h1>
+    <div class="sub" data-i18n="site_sub">بإشراف د. أحمد فوزي — للاستخدام التعليمي فقط</div>
+    <div class="lang">
+      <button id="btn-ar" class="active" onclick="setLang('ar')">العربية</button>
+      <button id="btn-en" onclick="setLang('en')">English</button>
+    </div>
+  </header>
+
+  <nav>
+    <div class="tabs">
+      <button class="active" data-tab="calculator" data-i18n="tab_calc" onclick="showSection('calculator')">الحاسبة</button>
+      <button data-tab="fever" data-i18n="tab_fever" onclick="showSection('fever')">السخونية</button>
+      <button data-tab="cough" data-i18n="tab_cough" onclick="showSection('cough')">السعال</button>
+      <button data-tab="vomit" data-i18n="tab_vomit" onclick="showSection('vomit')">الترجيع</button>
+      <button data-tab="diarrhea" data-i18n="tab_diarrhea" onclick="showSection('diarrhea')">الإسهال</button>
+      <button data-tab="constipation" data-i18n="tab_constipation" onclick="showSection('constipation')">الإمساك</button>
+      <button data-tab="colic" data-i18n="tab_colic" onclick="showSection('colic')">المغص</button>
+      <button data-tab="allergy" data-i18n="tab_allergy" onclick="showSection('allergy')">الحساسية</button>
+      <button data-tab="pain" data-i18n="tab_pain" onclick="showSection('pain')">المسكنات</button>
+      <button data-tab="antibiotics" data-i18n="tab_abx" onclick="showSection('antibiotics')">مضادات حيوية</button>
+      <button data-tab="notes" data-i18n="tab_notes" onclick="showSection('notes')">تنبيهات</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Calculator -->
+    <section id="calculator" class="active">
+      <div class="card">
+        <h3 data-i18n="calc_title">📊 أدخل العمر (سنوات + شهور) — الحساب تلقائي</h3>
+        <div class="grid cols-3">
+          <div>
+            <label data-i18n="age_years">العمر (سنوات)</label>
+            <input id="ageYears" type="number" min="0" max="12" placeholder="0–12" />
+          </div>
+          <div>
+            <label data-i18n="age_months">الشهور الإضافية</label>
+            <input id="ageMonths" type="number" min="0" max="11" placeholder="0–11" />
+          </div>
+          <div>
+            <label data-i18n="est_weight">الوزن المثالي (تقديري)</label>
+            <input id="idealKg" type="text" readonly />
+          </div>
+        </div>
+        <div class="hint" data-i18n="calc_hint">يتم تقدير الوزن تلقائيًا من العمر ثم تُحسب جرعات كل قسم على هذا الأساس.</div>
+        <div id="ageWarnings" class="warn"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="quick_links">🧭 اذهب مباشرة لقسم:</h3>
+        <span class="pill"><a href="#" onclick="showSection('fever');return false;" data-i18n="tab_fever">السخونية</a></span>
+        <span class="pill"><a href="#" onclick="showSection('cough');return false;" data-i18n="tab_cough">السعال</a></span>
+        <span class="pill"><a href="#" onclick="showSection('vomit');return false;" data-i18n="tab_vomit">الترجيع</a></span>
+        <span class="pill"><a href="#" onclick="showSection('diarrhea');return false;" data-i18n="tab_diarrhea">الإسهال</a></span>
+        <span class="pill"><a href="#" onclick="showSection('constipation');return false;" data-i18n="tab_constipation">الإمساك</a></span>
+        <span class="pill"><a href="#" onclick="showSection('colic');return false;" data-i18n="tab_colic">المغص</a></span>
+        <span class="pill"><a href="#" onclick="showSection('allergy');return false;" data-i18n="tab_allergy">الحساسية</a></span>
+        <span class="pill"><a href="#" onclick="showSection('pain');return false;" data-i18n="tab_pain">المسكنات</a></span>
+        <span class="pill"><a href="#" onclick="showSection('antibiotics');return false;" data-i18n="tab_abx">مضادات حيوية</a></span>
+      </div>
+    </section>
+
+    <!-- Fever / Antipyretics -->
+    <section id="fever">
+      <div class="card">
+        <h3 data-i18n="fever_title">🌡️ خافضات الحرارة</h3>
+        <div class="med">
+          <h4>Paracetamol</h4>
+          <div class="hint" data-i18n="para_info">10–15 مجم/كجم كل 4–6 ساعات — أقصى 60 مجم/كجم/يوم</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="paraBrand"></select>
+            <input id="paraCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="paracetamolOut"></div>
+        </div>
+        <hr/>
+        <div class="med">
+          <h4>Ibuprofen</h4>
+          <div class="hint" data-i18n="ibu_info">5–10 مجم/كجم كل 6–8 ساعات — أقصى 40 مجم/كجم/يوم — يُتجنب أقل من 6 أشهر</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="ibuBrand"></select>
+            <input id="ibuCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="ibuprofenOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cough -->
+    <section id="cough">
+      <div class="card">
+        <h3 data-i18n="cough_title">🤧 السعال/نزلات البرد (معلومات عامة)</h3>
+        <div class="hint" data-i18n="cough_hint">الأدوية حسب السبب. يُفضّل السوائل والراحة. تجنّب مزيلات الاحتقان للأطفال الصغار.</div>
+        <div class="med">
+          <h4>Ambroxol</h4>
+          <div class="hint" data-i18n="amb_info">2.5–5 مجم/كجم/يوم مقسمة 2–3 جرعات</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="ambBrand"></select>
+            <input id="ambCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="ambroxolOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vomiting -->
+    <section id="vomit">
+      <div class="card">
+        <h3 data-i18n="vomit_title">🤢 الترجيع</h3>
+        <div class="med">
+          <h4>Ondansetron</h4>
+          <div class="hint">0.15 مجم/كجم لكل جرعة (يُستخدم بوصف طبي)</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="ondBrand"></select>
+            <input id="ondCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="ondansetronOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diarrhea -->
+    <section id="diarrhea">
+      <div class="card">
+        <h3 data-i18n="diarrhea_title">🚰 الإسهال</h3>
+        <div class="hint" data-i18n="ors_hint">العلاج الأساسي هو محلول معالجة الجفاف (ORS) — اتبع الجداول القياسية.</div>
+        <div class="med">
+          <h4>Racecadotril</h4>
+          <div class="hint">1.5 مجم/كجم لكل جرعة، 3 مرات يوميًا</div>
+          <div class="row">
+            <label data-i18n="form_note">قد يتوفر أكياس/شراب — اختر التركيز:</label>
+            <select id="raceBrand"></select>
+            <input id="raceCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="racecadotrilOut"></div>
+        </div>
+        <div class="med">
+          <h4>Zinc</h4>
+          <div class="hint">10–20 مجم يوميًا لمدة 10–14 يومًا</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="zincBrand"></select>
+            <input id="zincCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="zincOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Constipation -->
+    <section id="constipation">
+      <div class="card">
+        <h3 data-i18n="const_title">🍽️ الإمساك</h3>
+        <div class="med">
+          <h4>Lactulose</h4>
+          <div class="hint">1–3 مل/كجم/يوم مقسمة 1–2 جرعات (تركيز قياسي 667 مجم/مل)</div>
+          <div id="lactuloseOut"></div>
+        </div>
+        <div class="med">
+          <h4>PEG (Polyethylene Glycol)</h4>
+          <div class="hint">0.4–0.8 جم/كجم/يوم — (ساشيه Movicol Pediatric ~6.9g)</div>
+          <div id="pegOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Colic -->
+    <section id="colic">
+      <div class="card">
+        <h3 data-i18n="colic_title">🤱 المغص</h3>
+        <div class="med">
+          <h4>Simethicone</h4>
+          <div class="hint">غالبًا 20 مجم/جرعة حتى 4 مرات/يوم — اتبع تركيز المنتج</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="simeBrand"></select>
+            <input id="simeCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="simethiconeOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Allergy -->
+    <section id="allergy">
+      <div class="card">
+        <h3 data-i18n="allergy_title">🌿 الحساسية</h3>
+        <div class="med">
+          <h4>Loratadine</h4>
+          <div class="hint">مرة يوميًا حسب العمر/الوزن</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="loraBrand"></select>
+            <input id="loraCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="loratadineOut"></div>
+        </div>
+        <div class="med">
+          <h4>Cetirizine</h4>
+          <div class="hint">مرة يوميًا — قد يسبب نعاسًا</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="cetiBrand"></select>
+            <input id="cetiCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="cetirizineOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pain -->
+    <section id="pain">
+      <div class="card">
+        <h3 data-i18n="pain_title">💊 المسكنات</h3>
+        <div class="hint" data-i18n="pain_hint">نفس جرعات قسم السخونية (مع التحويل إلى مل وفق التركيز المختار).</div>
+        <div id="analgesicsMirror"></div>
+      </div>
+    </section>
+
+    <!-- Antibiotics (educational listing) -->
+    <section id="antibiotics">
+      <div class="card">
+        <h3 data-i18n="abx_title">🧫 مضادات حيوية (تعليمي — حسب تشخيص الطبيب)</h3>
+        <div class="med">
+          <h4>Amoxicillin</h4>
+          <div class="hint">40–50 مجم/كجم/يوم ÷ 3 جرعات</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="amoxBrand"></select>
+            <input id="amoxCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="amoxOut"></div>
+        </div>
+        <div class="med">
+          <h4>Cefalexin</h4>
+          <div class="hint">25–50 مجم/كجم/يوم ÷ 2–4 جرعات</div>
+          <div class="row">
+            <label data-i18n="conc_brand">تركيز الشراب / الاسم التجاري:</label>
+            <select id="cefaBrand"></select>
+            <input id="cefaCustom" type="number" step="1" placeholder="mg/5mL" class="inline" />
+          </div>
+          <div id="cefalexinOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notes -->
+    <section id="notes">
+      <div class="card">
+        <h3>⚠️ <span data-i18n="notes_title">تنبيهات هامة</span></h3>
+        <ul>
+          <li data-i18n="n1">هذه أرقام تعليمية عامة. لا تُعد وصفة طبية.</li>
+          <li data-i18n="n2">الرضع أقل من 3 أشهر مع حرارة ≥ 38° م يحتاجون تقييمًا عاجلًا.</li>
+          <li data-i18n="n3">تجنّب إعطاء الإيبوبروفين أقل من 6 أشهر.</li>
+          <li data-i18n="n4">استخدم الوزن الفعلي إن وُجد. القيم هنا تقديرية بناءً على العمر.</li>
+          <li data-i18n="n5">تحقّق من تركيز الشراب التجاري (مجم/5مل) قبل السحب بالمحقن المدرّج.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2025 — <span data-i18n="footer">موقع تعليمي بإشراف د. أحمد فوزي — غير مخصص للطوارئ</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
